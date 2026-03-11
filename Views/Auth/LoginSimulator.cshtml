@@ -1,0 +1,110 @@
+@model ADSimulator.Models.LoginSimulatorViewModel
+@{
+    ViewData["Title"] = "Login Simulator";
+}
+
+<div class="login-box">
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #1a237e, #3949ab); color:#fff; border-radius:10px 10px 0 0;">
+            <h5 style="color:#fff;">🔐 AD Login Simulator</h5>
+            <span style="font-size:12px; color:rgba(255,255,255,0.7);">Test AD authentication rules</span>
+        </div>
+        <div class="card-body">
+
+            <div class="alert alert-info" style="margin-bottom:20px;">
+                <div>
+                    <strong>How it works:</strong><br/>
+                    • Account locks after <strong>3 failed attempts</strong><br/>
+                    • Disabled accounts cannot log in<br/>
+                    • Password minimum length: <strong>6 characters</strong>
+                </div>
+            </div>
+
+            <div style="background:#f8f9ff; border-radius:8px; padding:16px; margin-bottom:20px;">
+                <div style="font-size:12px; font-weight:700; color:#888; margin-bottom:8px; text-transform:uppercase;">🧪 Test Credentials (from seed data)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:12px;">
+                    <div style="background:#fff; border-radius:6px; padding:8px; border:1px solid #e8eaf6;">
+                        <div style="font-weight:700; color:#1a237e;">admin</div>
+                        <div style="color:#888;">Pass: Admin@123</div>
+                        <span class="badge badge-success">✅ Active</span>
+                    </div>
+                    <div style="background:#fff; border-radius:6px; padding:8px; border:1px solid #e8eaf6;">
+                        <div style="font-weight:700; color:#1a237e;">jdoe</div>
+                        <div style="color:#888;">Pass: Pass123</div>
+                        <span class="badge badge-success">✅ Active</span>
+                    </div>
+                    <div style="background:#fff; border-radius:6px; padding:8px; border:1px solid #e8eaf6;">
+                        <div style="font-weight:700; color:#1a237e;">locked.user</div>
+                        <div style="color:#888;">Pre-locked</div>
+                        <span class="badge badge-danger">🔒 Locked</span>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" asp-action="LoginSimulator">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input asp-for="Username" class="form-control" placeholder="Enter username" autocomplete="off" />
+                    <span asp-validation-for="Username" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Enter password" autocomplete="off" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
+                    🔐 Simulate Login
+                </button>
+            </form>
+
+            @if (Model.ResultMessage != null)
+            {
+                <div class="result-box result-@Model.ResultType" style="margin-top:20px;">
+                    <div class="result-title">
+                        @if (Model.ResultType == "success") { <text>Authentication Result</text> }
+                        else { <text>Authentication Result</text> }
+                    </div>
+                    <div style="font-size:15px; margin-bottom:12px;">@Model.ResultMessage</div>
+
+                    @if (Model.AuthenticatedUser != null)
+                    {
+                        <div style="border-top:1px solid rgba(0,0,0,0.1); padding-top:12px; margin-top:8px;">
+                            <div style="font-size:11px; font-weight:700; color:#888; text-transform:uppercase; margin-bottom:8px;">User Token Info</div>
+                            <div class="user-info-grid">
+                                <div class="user-info-item">
+                                    <div class="label">Username</div>
+                                    <div class="value">@Model.AuthenticatedUser.Username</div>
+                                </div>
+                                <div class="user-info-item">
+                                    <div class="label">Display Name</div>
+                                    <div class="value">@Model.AuthenticatedUser.FullName</div>
+                                </div>
+                                <div class="user-info-item">
+                                    <div class="label">Email</div>
+                                    <div class="value">@Model.AuthenticatedUser.Email</div>
+                                </div>
+                                <div class="user-info-item">
+                                    <div class="label">Org. Unit</div>
+                                    <div class="value">@Model.AuthenticatedUser.OU?.Name</div>
+                                </div>
+                                <div class="user-info-item">
+                                    <div class="label">Last Login</div>
+                                    <div class="value">@(Model.AuthenticatedUser.LastLogin?.ToString("MMM dd, yyyy HH:mm"))</div>
+                                </div>
+                                <div class="user-info-item">
+                                    <div class="label">Account Status</div>
+                                    <div class="value" style="color:#2e7d32; font-weight:600;">Active ✅</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

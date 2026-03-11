@@ -1,0 +1,123 @@
+@model ADSimulator.Data.ADUser
+@{
+    ViewData["Title"] = "User - " + Model.Username;
+}
+
+<div class="d-flex justify-between align-center mb-4">
+    <a href="/Users" class="btn btn-secondary btn-sm">← Back to Users</a>
+    <div class="d-flex gap-2">
+        <a href="/Users/Edit/@Model.Id" class="btn btn-warning btn-sm">✏️ Edit</a>
+        <form method="post" action="/Users/Delete/@Model.Id" onsubmit="return confirm('Delete this user?')">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+        </form>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:300px 1fr; gap:20px;">
+
+    <div class="card">
+        <div class="card-body" style="text-align:center; padding:24px;">
+            <div style="font-size:64px; margin-bottom:8px;">
+                @if (Model.IsLocked) { <text>🔒</text> }
+                else if (!Model.IsEnabled) { <text>🚫</text> }
+                else { <text>👤</text> }
+            </div>
+            <div style="font-size:18px; font-weight:700; color:#1a237e;">@Model.Username</div>
+            <div style="color:#888; margin-bottom:12px;">@Model.FullName</div>
+
+            @if (Model.IsLocked)
+            {
+                <span class="badge badge-danger" style="font-size:13px; padding:6px 14px;">🔒 LOCKED</span>
+            }
+            else if (!Model.IsEnabled)
+            {
+                <span class="badge badge-warning" style="font-size:13px; padding:6px 14px;">🚫 DISABLED</span>
+            }
+            else
+            {
+                <span class="badge badge-success" style="font-size:13px; padding:6px 14px;">✅ ACTIVE</span>
+            }
+
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+                @if (Model.IsLocked)
+                {
+                    <form method="post" action="/Users/Unlock/@Model.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success" style="width:100%;">🔓 Unlock Account</button>
+                    </form>
+                }
+                <form method="post" action="/Users/ToggleEnabled/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn @(Model.IsEnabled ? "btn-warning" : "btn-success")" style="width:100%;">
+                        @(Model.IsEnabled ? "🚫 Disable Account" : "✅ Enable Account")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+            <div class="card-header"><h5>📋 Account Details</h5></div>
+            <div class="card-body">
+                <div class="detail-grid">
+                    <div class="detail-label">User ID</div>
+                    <div class="detail-value">#@Model.Id</div>
+                    <div class="detail-label">Username</div>
+                    <div class="detail-value" style="font-weight:600;">@Model.Username</div>
+                    <div class="detail-label">Full Name</div>
+                    <div class="detail-value">@Model.FullName</div>
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">@Model.Email</div>
+                    <div class="detail-label">Org. Unit</div>
+                    <div class="detail-value">
+                        <a href="/OU/Details/@Model.OUId" style="color:#1a237e; text-decoration:none;">@Model.OU?.Name</a>
+                    </div>
+                    <div class="detail-label">Created</div>
+                    <div class="detail-value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</div>
+                    <div class="detail-label">Last Login</div>
+                    <div class="detail-value">@(Model.LastLogin.HasValue ? Model.LastLogin.Value.ToString("MMM dd, yyyy HH:mm") : "Never")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h5>🔒 Security Status</h5></div>
+            <div class="card-body">
+                <div class="detail-grid">
+                    <div class="detail-label">Failed Attempts</div>
+                    <div class="detail-value">
+                        <span class="badge @(Model.FailedLoginAttempts >= 3 ? "badge-danger" : Model.FailedLoginAttempts > 0 ? "badge-warning" : "badge-success")">
+                            @Model.FailedLoginAttempts / 3
+                        </span>
+                    </div>
+                    <div class="detail-label">Locked Out</div>
+                    <div class="detail-value">@(Model.IsLocked ? "🔒 Yes" : "✅ No")</div>
+                    <div class="detail-label">Enabled</div>
+                    <div class="detail-value">@(Model.IsEnabled ? "✅ Yes" : "🚫 No")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h5>🔑 Reset Password</h5></div>
+            <div class="card-body">
+                <form method="post" action="/Users/ResetPassword/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">New Password (min 6 chars)</label>
+                            <input type="password" name="newPassword" class="form-control" placeholder="New password" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="confirmPassword" class="form-control" placeholder="Confirm password" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">🔑 Reset Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

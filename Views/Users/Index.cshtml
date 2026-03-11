@@ -1,0 +1,94 @@
+@model ADSimulator.Models.UserListViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex align-center gap-3">
+            <h5>👥 User Accounts (@Model.Users.Count)</h5>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="get" class="search-form">
+                <input name="search" class="form-control" placeholder="Search users..." value="@Model.SearchQuery" />
+                <select name="ouId" class="form-control" style="width:160px;">
+                    <option value="">All OUs</option>
+                    @foreach (var ou in Model.OUs)
+                    {
+                        <option value="@ou.Id" @(Model.FilterOUId == ou.Id ? "selected" : "")>@ou.Name</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">🔍 Filter</button>
+                @if (!string.IsNullOrEmpty(Model.SearchQuery) || Model.FilterOUId.HasValue)
+                {
+                    <a href="/Users" class="btn btn-secondary btn-sm">✕ Clear</a>
+                }
+            </form>
+            <a href="/Users/Create" class="btn btn-primary">+ New User</a>
+        </div>
+    </div>
+    <div class="card-body" style="padding:0;">
+        @if (!Model.Users.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon">👤</div>
+                <p>No users found.</p>
+                <a href="/Users/Create" class="btn btn-primary" style="margin-top:12px;">Create First User</a>
+            </div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>OU</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td style="font-weight:600; color:#1a237e;">@user.Username</td>
+                        <td>@user.FullName</td>
+                        <td class="text-muted">@user.Email</td>
+                        <td>
+                            <span class="badge badge-secondary">@user.OU?.Name</span>
+                        </td>
+                        <td>
+                            @if (user.IsLocked)
+                            {
+                                <span class="badge badge-danger">🔒 Locked</span>
+                            }
+                            else if (!user.IsEnabled)
+                            {
+                                <span class="badge badge-warning">🚫 Disabled</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">✅ Active</span>
+                            }
+                        </td>
+                        <td class="text-muted">@(user.LastLogin.HasValue ? user.LastLogin.Value.ToString("MMM dd HH:mm") : "Never")</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="/Users/Details/@user.Id" class="btn btn-secondary btn-sm">View</a>
+                                <a href="/Users/Edit/@user.Id" class="btn btn-warning btn-sm">Edit</a>
+                                <form method="post" action="/Users/Delete/@user.Id" onsubmit="return confirm('Delete user @user.Username?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">Del</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

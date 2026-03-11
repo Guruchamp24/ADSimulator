@@ -1,0 +1,78 @@
+@model ADSimulator.Models.CreateUserViewModel
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<div style="max-width:640px;">
+    <div class="card">
+        <div class="card-header">
+            <h5>👤 Create New AD User</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Username *</label>
+                        <input asp-for="Username" class="form-control" placeholder="e.g. jdoe" />
+                        <span asp-validation-for="Username" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input asp-for="FullName" class="form-control" placeholder="e.g. John Doe" />
+                        <span asp-validation-for="FullName" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input asp-for="Email" class="form-control" placeholder="e.g. jdoe@company.local" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Organizational Unit *</label>
+                    <select asp-for="OUId" class="form-control">
+                        <option value="">-- Select OU --</option>
+                        @foreach (var ou in Model.OUs)
+                        {
+                            <option value="@ou.Id">@ou.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="OUId" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Password * <span style="color:#888; font-weight:400; font-size:11px;">(min 6 chars)</span></label>
+                        <input asp-for="Password" type="password" class="form-control" />
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password *</label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                        <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-check">
+                        <input asp-for="IsEnabled" type="checkbox" />
+                        <label class="form-label" style="margin-bottom:0;">Account Enabled</label>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="margin-top:8px;">
+                    🔒 <strong>Policy:</strong> Password minimum 6 characters. Account locks after 3 failed login attempts.
+                </div>
+
+                <div class="d-flex gap-2" style="margin-top:20px;">
+                    <button type="submit" class="btn btn-primary">✅ Create User</button>
+                    <a href="/Users" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

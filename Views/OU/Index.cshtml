@@ -1,0 +1,65 @@
+@model List<ADSimulator.Data.OrganizationalUnit>
+@{
+    ViewData["Title"] = "Organizational Units";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>🗂️ All Organizational Units (@Model.Count)</h5>
+        <a href="/OU/Create" class="btn btn-primary">+ Create OU</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon">🗂️</div>
+                <p>No Organizational Units exist yet.</p>
+                <a href="/OU/Create" class="btn btn-primary" style="margin-top:12px;">Create Your First OU</a>
+            </div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>OU Name</th>
+                        <th>Description</th>
+                        <th>Users</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var ou in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:20px;">🗂️</span>
+                                <a href="/OU/Details/@ou.Id" style="color:#1a237e; text-decoration:none; font-weight:600;">@ou.Name</a>
+                            </div>
+                        </td>
+                        <td class="text-muted">@(string.IsNullOrEmpty(ou.Description) ? "—" : ou.Description)</td>
+                        <td>
+                            <a href="/Users?ouId=@ou.Id" style="text-decoration:none;">
+                                <span class="badge badge-primary">@ou.Users.Count user(s)</span>
+                            </a>
+                        </td>
+                        <td class="text-muted">@ou.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="/OU/Details/@ou.Id" class="btn btn-secondary btn-sm">View</a>
+                                <a href="/OU/Edit/@ou.Id" class="btn btn-warning btn-sm">Edit</a>
+                                <form method="post" action="/OU/Delete/@ou.Id" onsubmit="return confirm('Delete OU \'@ou.Name\'? All users in this OU will also be deleted.')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

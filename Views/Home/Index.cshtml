@@ -1,0 +1,113 @@
+@model ADSimulator.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#e8eaf6;">🗂️</div>
+        <div>
+            <div class="stat-label">Org. Units</div>
+            <div class="stat-value">@Model.TotalOUs</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#e3f2fd;">👥</div>
+        <div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">@Model.TotalUsers</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#e8f5e9;">✅</div>
+        <div>
+            <div class="stat-label">Active Users</div>
+            <div class="stat-value" style="color:#2e7d32;">@Model.ActiveUsers</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#ffebee;">🔒</div>
+        <div>
+            <div class="stat-label">Locked Out</div>
+            <div class="stat-value" style="color:#c62828;">@Model.LockedUsers</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fff3e0;">🚫</div>
+        <div>
+            <div class="stat-label">Disabled</div>
+            <div class="stat-value" style="color:#e65100;">@Model.DisabledUsers</div>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+    <div class="card">
+        <div class="card-header">
+            <h5>🗂️ Organizational Units</h5>
+            <a href="/OU/Create" class="btn btn-primary btn-sm">+ New OU</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+            @if (!Model.RecentOUs.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">🗂️</div>
+                    <p>No OUs created yet</p>
+                    <a href="/OU/Create" class="btn btn-primary" style="margin-top:12px;">Create First OU</a>
+                </div>
+            }
+            else
+            {
+                <table>
+                    <thead><tr><th>Name</th><th>Users</th><th>Created</th></tr></thead>
+                    <tbody>
+                    @foreach (var ou in Model.RecentOUs)
+                    {
+                        <tr>
+                            <td><a href="/OU/Details/@ou.Id" style="color:#1a237e; text-decoration:none; font-weight:500;">@ou.Name</a></td>
+                            <td><span class="badge badge-primary">@ou.Users.Count</span></td>
+                            <td class="text-muted">@ou.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>📋 AD Policy Summary</h5>
+        </div>
+        <div class="card-body">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="background:#e8eaf6; border-radius:8px; padding:14px; display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:24px;">🔑</span>
+                    <div>
+                        <div style="font-weight:600; font-size:14px;">Password Policy</div>
+                        <div class="text-muted">Minimum 6 characters required</div>
+                    </div>
+                </div>
+                <div style="background:#fff3e0; border-radius:8px; padding:14px; display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:24px;">🔒</span>
+                    <div>
+                        <div style="font-weight:600; font-size:14px;">Account Lockout</div>
+                        <div class="text-muted">Locked after 3 failed login attempts</div>
+                    </div>
+                </div>
+                <div style="background:#e8f5e9; border-radius:8px; padding:14px; display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:24px;">🛡️</span>
+                    <div>
+                        <div style="font-weight:600; font-size:14px;">Storage</div>
+                        <div class="text-muted">SQLite local DB — no internet required</div>
+                    </div>
+                </div>
+                <a href="/Auth/LoginSimulator" class="btn btn-primary" style="margin-top:4px;">
+                    🔐 Open Login Simulator
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

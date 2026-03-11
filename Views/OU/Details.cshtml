@@ -1,0 +1,80 @@
+@model ADSimulator.Data.OrganizationalUnit
+@{
+    ViewData["Title"] = "OU Details - " + Model.Name;
+}
+
+<div class="d-flex justify-between align-center mb-4">
+    <a href="/OU" class="btn btn-secondary btn-sm">← Back to OUs</a>
+    <div class="d-flex gap-2">
+        <a href="/OU/Edit/@Model.Id" class="btn btn-warning btn-sm">✏️ Edit</a>
+        <a href="/Users/Create" class="btn btn-primary btn-sm">+ Add User</a>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:300px 1fr; gap:20px;">
+    <div class="card">
+        <div class="card-header"><h5>🗂️ OU Info</h5></div>
+        <div class="card-body">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="font-size:56px;">🗂️</div>
+                <div style="font-size:18px; font-weight:700; color:#1a237e;">@Model.Name</div>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-label">OU ID</div>
+                <div class="detail-value">#@Model.Id</div>
+                <div class="detail-label">Users</div>
+                <div class="detail-value"><span class="badge badge-primary">@Model.Users.Count</span></div>
+                <div class="detail-label">Created</div>
+                <div class="detail-value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</div>
+                <div class="detail-label">Description</div>
+                <div class="detail-value">@(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>👥 Users in this OU (@Model.Users.Count)</h5>
+            <a href="/Users/Create" class="btn btn-primary btn-sm">+ Add User</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+            @if (!Model.Users.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">👤</div>
+                    <p>No users in this OU yet</p>
+                </div>
+            }
+            else
+            {
+                <table>
+                    <thead><tr><th>Username</th><th>Full Name</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td style="font-weight:600; color:#1a237e;">@user.Username</td>
+                            <td>@user.FullName</td>
+                            <td>
+                                @if (user.IsLocked)
+                                {
+                                    <span class="badge badge-danger">🔒 Locked</span>
+                                }
+                                else if (!user.IsEnabled)
+                                {
+                                    <span class="badge badge-warning">🚫 Disabled</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success">✅ Active</span>
+                                }
+                            </td>
+                            <td><a href="/Users/Details/@user.Id" class="btn btn-secondary btn-sm">View</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
